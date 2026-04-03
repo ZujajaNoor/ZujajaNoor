@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zujajah Noor - Interactive Profile</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+.chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 300px;
+    max-height: 400px;
+}
+@media (min-width: 768px) {
+    .chart-container {
+        height: 350px;
+    }
+}
+.glass-panel {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+    border-radius: 1rem;
+}
+body {
+    background-color: #FDFBF7;
+    background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+    background-size: 30px 30px;
+    color: #2D3748;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+.nav-item {
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+.nav-item.active {
+    background-color: #0d9488;
+    color: #ffffff;
+    box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.4);
+}
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.timeline-dot {
+    position: absolute;
+    left: -6px;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #0d9488;
+    border: 2px solid #FDFBF7;
+}
+.timeline-line {
+    border-left: 2px solid #cbd5e1;
+    padding-left: 1.5rem;
+    position: relative;
+    padding-bottom: 2rem;
+}
+/* Mobile Specific Adjustments */
+@media (max-width: 767px) {
+    .content-view {
+        display: block !important;
+        opacity: 1 !important;
+        transform: none !important;
+        margin-bottom: 2rem;
+    }
+    body {
+        overflow-y: auto !important;
+        height: auto !important;
+    }
+    main {
+        overflow-y: visible !important;
+        height: auto !important;
+    }
+}
+/* Desktop Specific Animations */
+@media (min-width: 768px) {
+    .content-view {
+        display: none;
+        animation: slideUp 0.4s ease-out forwards;
+    }
+    .content-view.active {
+        display: block;
+    }
+}
+</style>
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            colors: {
+                brand: {
+                    100: '#ccfbf1',
+                    500: '#14b8a6',
+                    600: '#0d9488',
+                    900: '#134e4a',
+                }
+            }
+        }
+    }
+}
+</script>
+</head>
+<body class="h-screen overflow-hidden flex flex-col md:flex-row">
+
+<!-- Chosen Palette: Warm Neutrals & Deep Teal (#FDFBF7, #0d9488, #2D3748) -->
+<!-- Application Structure Plan: Hybrid Navigation. Mobile users get a top-sticky scrollable menu that scrolls to anchors on a long vertical page. Desktop users get the sidebar dashboard with view-switching. This preserves the "SPA" feel while respecting mobile scrolling habits. -->
+<!-- Visualization & Content Choices: Profile -> Summary. Skills -> Interactive Donut. Education -> Vertical Timeline. Projects -> Expandable Cards. All optimized for touch-targets on mobile. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<!-- Mobile Header -->
+<header class="md:hidden sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-200 p-4">
+    <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 bg-brand-100 rounded-full flex items-center justify-center text-brand-600 font-bold border border-brand-500">ZN</div>
+        <div>
+            <h1 class="text-lg font-bold text-gray-800">Zujajah Noor</h1>
+            <p class="text-[10px] text-brand-600 font-bold uppercase tracking-widest">AI Student</p>
+        </div>
+    </div>
+    <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide no-scrollbar" id="mobile-nav">
+        <button data-target="view-profile" class="nav-item active px-4 py-2 rounded-full text-xs font-bold border border-gray-100">Profile</button>
+        <button data-target="view-skills" class="nav-item px-4 py-2 rounded-full text-xs font-bold border border-gray-100 text-gray-600">Skills</button>
+        <button data-target="view-education" class="nav-item px-4 py-2 rounded-full text-xs font-bold border border-gray-100 text-gray-600">Journey</button>
+        <button data-target="view-projects" class="nav-item px-4 py-2 rounded-full text-xs font-bold border border-gray-100 text-gray-600">Portfolio</button>
+    </div>
+</header>
+
+<!-- Desktop Sidebar -->
+<nav class="hidden md:flex w-64 glass-panel m-4 flex-col justify-between z-20 flex-shrink-0 h-[calc(100vh-2rem)]">
+    <div class="p-6">
+        <div class="w-16 h-16 bg-brand-100 rounded-full flex items-center justify-center text-brand-600 text-3xl mb-4 font-bold border-2 border-brand-500">
+            ZN
+        </div>
+        <h1 class="text-2xl font-extrabold text-gray-800 tracking-tight">Zujajah Noor</h1>
+        <p class="text-sm text-brand-600 font-medium mb-8 uppercase tracking-wider">AI Student & Programmer</p>
+        
+        <div class="space-y-2" id="desktop-nav">
+            <button data-target="view-profile" class="nav-item active w-full text-left px-4 py-3 rounded-lg font-medium flex items-center gap-3">
+                <span class="text-xl">&#128100;</span> Executive Profile
+            </button>
+            <button data-target="view-skills" class="nav-item w-full text-left px-4 py-3 rounded-lg font-medium flex items-center gap-3 text-gray-600">
+                <span class="text-xl">&#128202;</span> Skills Analytics
+            </button>
+            <button data-target="view-education" class="nav-item w-full text-left px-4 py-3 rounded-lg font-medium flex items-center gap-3 text-gray-600">
+                <span class="text-xl">&#127891;</span> Academic Journey
+            </button>
+            <button data-target="view-projects" class="nav-item w-full text-left px-4 py-3 rounded-lg font-medium flex items-center gap-3 text-gray-600">
+                <span class="text-xl">&#128187;</span> Tech Portfolio
+            </button>
+        </div>
+    </div>
+    <div class="p-6 border-t border-gray-200">
+        <div class="flex items-center gap-2 text-sm text-gray-600 mb-2">
+            <span>&#128205;</span> Hyderabad, Sindh
+        </div>
+        <div class="flex items-center gap-2 text-sm text-gray-600 mb-2">
+            <span>&#9742;</span> +923262499373
+        </div>
+        <a href="mailto:zujajahnoorghulamm@gmail.com" class="flex items-center gap-2 text-sm text-brand-600 hover:text-brand-900 font-medium break-all">
+            <span>&#9993;</span> zujajahnoorghulamm@gmail.com
+        </a>
+    </div>
+</nav>
+
+<!-- Content Area -->
+<main class="flex-1 p-4 md:p-8 overflow-y-auto h-full scroll-smooth">
+    <div class="max-w-4xl mx-auto space-y-8 pb-20">
+
+        <section id="view-profile" class="content-view active space-y-6">
+            <div class="glass-panel p-6 md:p-8 border-l-4 border-l-brand-500">
+                <h2 class="text-2xl md:text-3xl font-bold mb-4 text-gray-800">Executive Profile</h2>
+                <p class="text-gray-600 text-base md:text-lg leading-relaxed mb-6">
+                    A foundational look into my career in Artificial Intelligence. Dedicated to applying technical knowledge to solve real-world challenges.
+                </p>
+                <div class="space-y-4 text-gray-600 leading-relaxed">
+                    <p>
+                        As a student at the University of Sindh, I am exploring innovative solutions through advanced AI techniques and continuous learning.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-3">
+                        <div class="text-2xl">&#128640;</div>
+                        <h4 class="font-bold text-gray-800 text-sm">AI Focus</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-3">
+                        <div class="text-2xl">&#128218;</div>
+                        <h4 class="font-bold text-gray-800 text-sm">Learning</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-3">
+                        <div class="text-2xl">&#129504;</div>
+                        <h4 class="font-bold text-gray-800 text-sm">Problem Solving</h4>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-skills" class="content-view space-y-6">
+            <div class="glass-panel p-6 md:p-8">
+                <h2 class="text-2xl md:text-3xl font-bold mb-4 text-gray-800">Skills Analytics</h2>
+                <p class="text-gray-600 mb-8 border-b border-gray-100 pb-4">Quantitative view of technical competencies.</p>
+                
+                <div class="flex flex-wrap justify-center gap-2 mb-8">
+                    <button id="btn-lang" class="px-4 py-2 rounded-full bg-brand-600 text-white text-xs font-bold shadow-sm">Languages</button>
+                    <button id="btn-tools" class="px-4 py-2 rounded-full bg-gray-200 text-gray-700 text-xs font-bold shadow-sm">Tools</button>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="skillsChart"></canvas>
+                </div>
+                
+                <div class="mt-8 flex flex-wrap gap-2 justify-center" id="tags-container"></div>
+            </div>
+        </section>
+
+        <section id="view-education" class="content-view space-y-6">
+            <div class="glass-panel p-6 md:p-8">
+                <h2 class="text-2xl md:text-3xl font-bold mb-4 text-gray-800">Academic Journey</h2>
+                <div class="ml-4 mt-8">
+                    <div class="timeline-line">
+                        <div class="timeline-dot"></div>
+                        <span class="inline-block px-3 py-1 bg-brand-100 text-brand-900 text-[10px] font-bold rounded-full mb-2">IN PROCESS</span>
+                        <h3 class="text-lg font-bold text-gray-800">BS Artificial Intelligence</h3>
+                        <p class="text-sm text-gray-600">University of Sindh, Jamshoro</p>
+                    </div>
+                    <div class="timeline-line">
+                        <div class="timeline-dot bg-gray-400"></div>
+                        <span class="inline-block px-3 py-1 bg-gray-200 text-gray-700 text-[10px] font-bold rounded-full mb-2 uppercase">2022 - 2024</span>
+                        <h3 class="text-lg font-bold text-gray-800">Intermediate CS</h3>
+                        <p class="text-sm text-gray-600">FG Degree College, Hyderabad</p>
+                    </div>
+                    <div class="timeline-line border-transparent">
+                        <div class="timeline-dot bg-gray-400"></div>
+                        <span class="inline-block px-3 py-1 bg-gray-200 text-gray-700 text-[10px] font-bold rounded-full mb-2 uppercase">2019 - 2021</span>
+                        <h3 class="text-lg font-bold text-gray-800">Matriculation Science</h3>
+                        <p class="text-sm text-gray-600">Govt Girls Himayat ul Islam</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-projects" class="content-view space-y-6">
+            <div class="glass-panel p-6 md:p-8">
+                <h2 class="text-2xl md:text-3xl font-bold mb-6 text-gray-800">Tech Portfolio</h2>
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="bg-white border border-gray-200 rounded-xl p-5" onclick="toggleDetails('proj1')">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-gray-800">Book Inventory System</h3>
+                            <span class="text-[10px] bg-brand-100 text-brand-600 px-2 py-1 rounded">C++</span>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-3">Console-based management implementing OOP.</p>
+                        <div id="proj1" class="hidden text-xs text-gray-600 space-y-2 mt-3 pt-3 border-t">
+                            <p>• Implemented file handling for persistence.</p>
+                            <p>• Full CRUD operations for records.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-gray-200 rounded-xl p-5" onclick="toggleDetails('proj2')">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-gray-800">Java Coursework</h3>
+                            <span class="text-[10px] bg-brand-100 text-brand-600 px-2 py-1 rounded">JAVA</span>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-3">Core concepts and application architecture.</p>
+                        <div id="proj2" class="hidden text-xs text-gray-600 space-y-2 mt-3 pt-3 border-t">
+                            <p>• Mastered class structures and logic.</p>
+                            <p>• Practical exercises in curriculum tasks.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+<script>
+    const navButtons = document.querySelectorAll('.nav-item');
+    const contentViews = document.querySelectorAll('.content-view');
+
+    function switchView(targetId, isMobile = false) {
+        if (!isMobile) {
+            contentViews.forEach(view => view.classList.remove('active'));
+            document.getElementById(targetId).classList.add('active');
+        } else {
+            const element = document.getElementById(targetId);
+            const headerOffset = 140;
+            const elementPosition = element.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+            window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+        }
+    }
+
+    navButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-target');
+            const isMobile = window.innerWidth < 768;
+
+            navButtons.forEach(b => {
+                b.classList.remove('active', 'bg-brand-600', 'text-white');
+                b.classList.add('text-gray-600');
+            });
+
+            btn.classList.add('active', 'bg-brand-600', 'text-white');
+            btn.classList.remove('text-gray-600');
+
+            switchView(targetId, isMobile);
+        });
+    });
+
+    const dataLanguages = {
+        labels: ['C++', 'Java', 'Web (HTML/CSS)'],
+        data: [40, 40, 20],
+        tags: ['OOP', 'Logic', 'UI Design']
+    };
+
+    const dataTools = {
+        labels: ['VS Code', 'MS Office', 'APIs'],
+        data: [50, 30, 20],
+        tags: ['Development', 'Docs', 'TTS']
+    };
+
+    let currentChart = null;
+
+    function renderTags(tags) {
+        const container = document.getElementById('tags-container');
+        container.innerHTML = '';
+        tags.forEach(tag => {
+            const span = document.createElement('span');
+            span.className = 'px-3 py-1 bg-white border border-gray-100 text-gray-500 text-[10px] font-bold rounded-md uppercase';
+            span.textContent = tag;
+            container.appendChild(span);
+        });
+    }
+
+    function initChart(chartData) {
+        const ctx = document.getElementById('skillsChart').getContext('2d');
+        if (currentChart) currentChart.destroy();
+        
+        currentChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: chartData.labels,
+                datasets: [{
+                    data: chartData.data,
+                    backgroundColor: ['#0d9488', '#14b8a6', '#99f6e4'],
+                    borderWidth: 5,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { size: 10, weight: 'bold' } } }
+                },
+                cutout: '70%'
+            }
+        });
+        renderTags(chartData.tags);
+    }
+
+    document.getElementById('btn-lang').addEventListener('click', (e) => {
+        document.getElementById('btn-tools').classList.replace('bg-brand-600', 'bg-gray-200');
+        document.getElementById('btn-tools').classList.replace('text-white', 'text-gray-700');
+        e.target.classList.replace('bg-gray-200', 'bg-brand-600');
+        e.target.classList.replace('text-gray-700', 'text-white');
+        initChart(dataLanguages);
+    });
+
+    document.getElementById('btn-tools').addEventListener('click', (e) => {
+        document.getElementById('btn-lang').classList.replace('bg-brand-600', 'bg-gray-200');
+        document.getElementById('btn-lang').classList.replace('text-white', 'text-gray-700');
+        e.target.classList.replace('bg-gray-200', 'bg-brand-600');
+        e.target.classList.replace('text-gray-700', 'text-white');
+        initChart(dataTools);
+    });
+
+    function toggleDetails(id) {
+        const el = document.getElementById(id);
+        el.classList.toggle('hidden');
+    }
+
+    initChart(dataLanguages);
+</script>
+</body>
+</html>
